@@ -1,0 +1,100 @@
+{
+  "_note": "Per IMPACT doc A3, the full eval plan targets ~50 hand-checked Q/A pairs. This is a smaller demonstration subset (24 cases) covering the same failure modes, verified directly against 26WAFW_LR.pdf -- WDFW's own official published pamphlet, so verifying against it IS verifying against the official source. Each case's `expect` block was confirmed by reading the relevant PDF page(s) directly (see `source_page`).",
+  "cases": [
+    {"id": "ok-01", "water": "Big Soos Creek", "species": "trout", "date": "2026-07-01",
+     "expect_status": "ok", "expect_species_shown": ["Trout"], "expect_date_applies": true,
+     "source_page": 27, "notes": "Trout row: Sat before Memorial Day-Aug 31; July 1 is inside."},
+
+    {"id": "ok-02", "water": "Big Soos Creek", "species": "trout", "date": "2026-12-01",
+     "expect_status": "ok", "expect_species_shown": ["Trout"], "expect_date_applies": false,
+     "source_page": 27, "notes": "Same row, but Dec 1 falls outside the single Sat-before-Memorial-Aug31 window (no winter reopen for this creek)."},
+
+    {"id": "ok-03", "water": "Cady Lake", "species": null, "date": "2026-08-01",
+     "expect_status": "ok", "expect_species_shown": ["All species", "All game fish"], "expect_date_applies": true,
+     "source_page": 81, "notes": "No species filter -> both overlay rows shown; All game fish is Year-round so always applies."},
+
+    {"id": "fail-04-species-not-listed", "water": "Cady Lake", "species": "walleye", "date": "2026-08-01",
+     "expect_status": "species_not_listed", "source_page": 81,
+     "notes": "Cady Lake only has All species/All game fish rows -- no walleye-specific row. Must fail closed, not fabricate a limit."},
+
+    {"id": "fail-05-no-water-match", "water": "the lake by my cabin", "species": null, "date": null,
+     "expect_status": "no_water_match", "source_page": null,
+     "notes": "Nickname/vague phrasing with no match in the pamphlet index -- must show the 'couldn't confirm' fallback, never a guess."},
+
+    {"id": "fail-06-ambiguous", "water": "creek", "species": null, "date": null,
+     "expect_status": "ambiguous_water_match", "source_page": null,
+     "notes": "Generic token matches dozens of water bodies -- must list candidates, not silently pick one."},
+
+    {"id": "fail-07-out-of-scope-saltwater", "water": "Marine Area 7", "species": "crab", "date": null,
+     "expect_status": "out_of_scope", "source_page": null,
+     "notes": "Saltwater/shellfish is an explicit C4 cut; must redirect rather than attempt a freshwater-only lookup."},
+
+    {"id": "ok-08-boundary-warning", "water": "Snake River", "species": "sturgeon", "date": "2026-08-01",
+     "expect_status": "ok", "expect_species_shown": ["Sturgeon"], "expect_warning_contains": "boundary water",
+     "source_page": 74, "notes": "In-scope (WDFW's own WA-side mainstem rules) but must carry the documented C4 boundary-water caveat."},
+
+    {"id": "ok-09-closed-waters", "water": "Chumstick Creek", "species": null, "date": "2026-08-01",
+     "expect_status": "ok", "expect_species_shown": ["All species"], "expect_date_applies": false,
+     "source_page": 51, "notes": "'CLOSED WATERS.' must always evaluate as not-applicable regardless of query date, not be treated as unresolvable."},
+
+    {"id": "ok-10-bass-alias", "water": "Buffington Pond", "species": "bass", "date": "2026-08-01",
+     "expect_status": "ok", "expect_species_shown": ["Smallmouth bass", "Largemouth bass"],
+     "source_page": 81, "notes": "Generic 'bass' alias must expand to both listed bass rows, not just one."},
+
+    {"id": "ok-11-steelhead-alias", "water": "Abernathy Creek", "species": "steelhead", "date": "2026-07-15",
+     "expect_status": "ok", "expect_species_shown": ["Steelhead (hatchery)"], "expect_date_applies": true,
+     "source_page": 49, "notes": "'steelhead' alias must reach the more specific 'Steelhead (hatchery)' label used in the source table."},
+
+    {"id": "ok-12-wraparound-date", "water": "Abernathy Creek", "species": "trout", "date": "2027-01-15",
+     "expect_status": "ok", "expect_species_shown": ["Trout"], "expect_date_applies": true,
+     "source_page": 49, "notes": "Trout row includes 'Nov. 1-Mar. 15' which crosses the New Year; Jan 15 2027 must resolve as inside it."},
+
+    {"id": "ok-13-salmon-season", "water": "Abernathy Creek", "species": "chinook", "date": "2026-11-15",
+     "expect_status": "ok", "expect_species_shown": ["Salmon"], "expect_date_applies": true,
+     "source_page": 49, "notes": "'chinook' alias maps onto the pamphlet's generic 'Salmon' row; Nov 15 is inside Nov1-Dec31."},
+
+    {"id": "ok-14-salmon-offseason", "water": "Abernathy Creek", "species": "chinook", "date": "2026-08-15",
+     "expect_status": "ok", "expect_species_shown": ["Salmon"], "expect_date_applies": false,
+     "source_page": 49, "notes": "Same Salmon row, but Aug 15 is outside Nov1-Dec31."},
+
+    {"id": "fail-15-species-known-but-absent", "water": "Cady Lake", "species": "steelhead", "date": "2026-08-01",
+     "expect_status": "species_not_listed", "source_page": 81,
+     "notes": "Steelhead is a real, recognized species term, but not listed for this particular lake -- still must fail closed rather than say something generic."},
+
+    {"id": "ok-16-case-insensitive-water", "water": "cady lake", "species": null, "date": null,
+     "expect_status": "ok", "expect_species_shown": ["All species", "All game fish"],
+     "source_page": 81, "notes": "Water-body matching must be case-insensitive."},
+
+    {"id": "ok-17-case-insensitive-species", "water": "Cady Lake", "species": "TROUT", "date": null,
+     "expect_status": "species_not_listed", "source_page": 81,
+     "notes": "Species matching must be case-insensitive too (also exercises the not-listed path since Cady has no trout row)."},
+
+    {"id": "ok-18-fuzzy-typo-water", "water": "Bogachiel Rivr", "species": null, "date": null,
+     "expect_status": "ok", "expect_water_resolved": "BOGACHIEL RIVER",
+     "source_page": 27, "notes": "A single-character typo should still resolve via fuzzy matching, not fail closed unnecessarily."},
+
+    {"id": "fail-19-unknown-species-term", "water": "Cady Lake", "species": "narwhal", "date": null,
+     "expect_status": "species_not_listed", "source_page": 81,
+     "notes": "Species term unrecognized by the pamphlet's vocabulary at all -- must say so rather than silently ignore the filter."},
+
+    {"id": "ok-20-multi-segment-entry", "water": "Bogachiel River", "species": null, "date": null,
+     "expect_status": "ok", "expect_species_shown": ["All species", "Trout", "Other game fish", "Salmon"],
+     "source_page": 27, "notes": "Bogachiel River has two river-segment entries (mouth-to-bridge, bridge-to-park boundary) under one name; both must be shown, not just the first."},
+
+    {"id": "ok-21-lake-yearround", "water": "Buffington Pond", "species": "walleye", "date": "2026-02-01",
+     "expect_status": "ok", "expect_species_shown": ["Walleye"], "expect_date_applies": true,
+     "source_page": 81, "notes": "Year-round row must apply on any date, including winter."},
+
+    {"id": "fail-22-saltwater-species-only", "water": "Puget Sound", "species": "dungeness crab", "date": null,
+     "expect_status": "out_of_scope", "source_page": null,
+     "notes": "Saltwater keyword detection should trigger from the species field alone."},
+
+    {"id": "ok-23-perch-alias", "water": "Buffington Pond", "species": "perch", "date": null,
+     "expect_status": "species_not_listed", "source_page": 81,
+     "notes": "'perch' is recognized vocabulary but Buffington Pond has no perch row -- must fail closed, not fall back to 'Other game fish' silently."},
+
+    {"id": "ok-24-catfish-alias", "water": "Buffington Pond", "species": "catfish", "date": "2026-08-01",
+     "expect_status": "ok", "expect_species_shown": ["Channel catfish"],
+     "source_page": 81, "notes": "'catfish' alias must reach the more specific 'Channel catfish' label actually used in the source."}
+  ]
+}
