@@ -9,9 +9,12 @@ Code-based build for the "Next step" in [`IMPACT Living Document — Fishing Reg
 | `parse_pdf.py` | One-time extraction: PDF → `data/water_bodies.json`. Preserves verbatim text per water body/species row — nothing paraphrased. |
 | `regs_lookup.py` | Core engine: water-body/species slot-matching, date-range resolution. No network calls, no LLM — the only data source is the parsed pamphlet. |
 | `fishregs.py` | CLI. Assembles retrieval-grounded answers or one of the documented failure responses. |
+| `ui/fishregs.html` | Self-contained web UI. Same matching/date logic ported to JavaScript, same dataset embedded inline — no server, no build step. |
 | `eval/eval_set.json`, `eval/run_eval.py` | Hand-checked Q/A pairs + scorer, per A3. |
 
 ## Usage
+
+**CLI:**
 
 ```bash
 python3 parse_pdf.py                 # regenerate data/water_bodies.json from the PDF
@@ -20,6 +23,14 @@ python3 fishregs.py --water "Cady Lake" --date 2026-11-15
 python3 fishregs.py --water "Lake Sammamish" --json
 python3 eval/run_eval.py
 ```
+
+**Web UI:** open `ui/fishregs.html` in any browser.
+
+| | |
+|---|---|
+| ![Query form: water body, species, date](ui/screenshots/homepage.png) | ![Grounded result for Snohomish River with per-species date-match badges](ui/screenshots/result-snohomish-river.png) |
+
+The right-hand example is a real run: querying Snohomish River with no species filter returns every listed row verbatim, each tagged `MATCHES YOUR DATE` or `DOESN'T COVER YOUR DATE` against the query date, plus the page citation (`26WAFW_LR.pdf · p. 43`) at the bottom. The JS port intentionally mirrors `regs_lookup.py`/`fishregs.py` line-for-line where possible (see the `matchWaterBody`/`matchSpecies`/`resolveAnchor` functions in `ui/fishregs.html`) so the two implementations can be eyeballed against each other rather than trusted blindly.
 
 ## How this maps to the IMPACT doc's Section 4 (A2)
 

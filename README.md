@@ -6,6 +6,8 @@ Built as the code deliverable for an IMPACT-framework product design exercise (s
 
 ## Quick start
 
+**CLI:**
+
 ```bash
 cd tool
 python3 fishregs.py --water "Big Soos Creek" --species trout
@@ -13,13 +15,19 @@ python3 fishregs.py --water "Cady Lake" --date 2026-11-15
 python3 eval/run_eval.py
 ```
 
+**Web UI:** open [`tool/ui/fishregs.html`](tool/ui/fishregs.html) directly in a browser — it's a single self-contained file, no server or build step needed. Same dataset, same matching and date-range logic, ported to JavaScript.
+
+| | |
+|---|---|
+| ![Water body, species, and date query form](tool/ui/screenshots/homepage.png) | ![A grounded result for Snohomish River, showing each species row with a verbatim rule and a MATCHES/DOESN'T COVER date badge](tool/ui/screenshots/result-snohomish-river.png) |
+
 ## Repo layout
 
 | Path | What it is |
 |---|---|
 | [`IMPACT Living Document — Fishing Regs Tool.md`](IMPACT%20Living%20Document%20—%20Fishing%20Regs%20Tool.md) | The product design doc: failure modes, accuracy plan, cost tradeoffs, and scope cuts that this tool implements |
 | [`26WAFW_LR.pdf`](26WAFW_LR.pdf) | Source of truth: WDFW's official Sport Fishing Rules pamphlet, effective July 1 2026 – June 30 2027 |
-| [`tool/`](tool/) | The tool itself — parser, lookup engine, CLI, and eval harness. See [`tool/README.md`](tool/README.md) for details on how each piece maps back to the design doc's failure-mode responses and scope cuts |
+| [`tool/`](tool/) | The tool itself — parser, lookup engine, CLI, web UI, and eval harness. See [`tool/README.md`](tool/README.md) for details on how each piece maps back to the design doc's failure-mode responses and scope cuts |
 
 ## Why "grounded"
 
